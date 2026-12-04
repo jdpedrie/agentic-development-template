@@ -1,0 +1,31 @@
+# Code held at 100% line coverage.
+#
+# These are the places where a wrong answer is silent and expensive: a token
+# that decodes to another tenant's row, a middleware that lets an unauthorized
+# call through, a query predicate that omits its tenant clause, money split
+# the wrong way, a lease handed to two workers at once. Everywhere else the
+# TDD policy's ordinary rules apply and the number is reported, not gated.
+#
+# One entry per line: a package directory, or a single source file inside
+# one. A file entry exists because the dangerous code and the code that needs
+# a database often share a package; listing the package would force the pure
+# part into a package of its own for no reason but this list. Text after the
+# path is a note.
+#
+# `make coverage` (scripts/check-coverage.sh) enforces this file and runs in
+# `make ci`. It measures UNIT tests only, with no live dependencies, which
+# constrains what may be listed: the logic that would be silently wrong has
+# to be reachable without its database, broker or bucket. That is design
+# pressure and it is meant to be.
+#
+# An entry whose path does not exist yet is reported as pending, so the list
+# can name a destination before the work reaches it. An entry that exists
+# must be at 100% or the build fails. Lowering the bar for one entry is not
+# available; cover it, or argue it off the list in a reviewed commit.
+#
+# {{FILL}} List where this project's wrong answers would be silent and expensive,
+# including code not written yet, then delete this paragraph and the examples.
+#
+# Example entries (remove the leading "# " and replace the paths):
+# lib/auth                 the authorization chokepoint
+# lib/store/scope.go       the tenant predicate every query goes through

@@ -1,0 +1,28 @@
+# Build output and repo-pinned tools. Build output goes only here.
+/.bin
+
+# Local environment. .env.example is the committed contract.
+.env
+.env.*
+!.env.example
+
+# Scratch space for humans and agents; never committed.
+scratch/
+
+# Coverage and profiling output.
+.coverage
+coverage.out
+coverage.html
+*.prof
+
+# Editor and OS debris.
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*.local.json
+
+# Agent-local state. Shared rules live in docs/guardrails, not here.
+.claude/settings.local.json
+.claude/worktrees/

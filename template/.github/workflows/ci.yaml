@@ -1,0 +1,58 @@
+name: ci
+
+# Every job here delegates to a Make target. The Makefile is the single
+# definition of a repository command (docs/development/README.md, "The Make
+# contract"), so a green pipeline means the ci target is green, and any
+# failure can be reproduced locally with the command the log shows.
+#
+# `status` is the only check branch protection should require. It depends on
+# every other job and runs with `if: always()`, so it cannot report green
+# because the jobs it guards never ran.
+#
+# Actions are pinned to a commit; the docs check fails on one that is not.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: make ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Full history: the secrets scan reads every commit, and the
+      # impacted-test mapping needs a merge base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Add the stack's toolchain setup here, pinned to a commit and reading
+      # the same version file the stack scripts read.
+
+      - name: Install pre-commit
+        run: pipx install pre-commit
+
+      - name: Set up the pinned tools and hooks
+        run: make setup
+
+      - name: Everything CI runs
+        run: make ci
+
+  status:
+    name: status
+    runs-on: ubuntu-latest
+    needs: [ci]
+    if: always()
+    steps:
+      - name: Every job this guards succeeded
+        run: test "${{ needs.ci.result }}" = "success"
